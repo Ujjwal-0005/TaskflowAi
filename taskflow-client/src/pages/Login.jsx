@@ -3,11 +3,12 @@ import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuthStore } from '@/store/authStore'
 import toast from 'react-hot-toast'
+import { ChevronLeft } from 'lucide-react'
 
 // Shared card animation
 const cardAnim = {
-  initial:    { opacity: 0, y: 32, scale: 0.97 },
-  animate:    { opacity: 1, y: 0,  scale: 1    },
+  initial: { opacity: 0, y: 32, scale: 0.97 },
+  animate: { opacity: 1, y: 0, scale: 1 },
   transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
 }
 
@@ -25,7 +26,7 @@ export default function Login() {
   async function handleSubmit(e) {
     e.preventDefault()
     const errs = {}
-    if (!form.email)    errs.email    = 'Email required'
+    if (!form.email) errs.email = 'Email required'
     if (!form.password) errs.password = 'Password required'
     if (Object.keys(errs).length) { setErrors(errs); return }
 
@@ -41,11 +42,25 @@ export default function Login() {
         style={{ background: 'radial-gradient(ellipse 60% 40% at 50% 30%, rgba(99,102,241,0.08) 0%, transparent 70%)' }}
       />
 
+      {/* Back button */}
+      <button
+        onClick={() => navigate('/')}
+        className="absolute top-8 left-8 flex items-center gap-2 text-gray-400 hover:text-gray-200 transition-colors text-sm"
+      >
+        <ChevronLeft size={18} />
+        Back
+      </button>
+
       <motion.div {...cardAnim} className="w-full max-w-md relative">
         <div className="card space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-brand/20 border border-brand/30
-              flex items-center justify-center mx-auto text-brand font-bold text-lg">TF</div>
+            <button
+              onClick={() => navigate('/')}
+              className="w-12 h-12 rounded-2xl bg-brand/20 border border-brand/30
+              flex items-center justify-center mx-auto text-brand font-bold text-lg hover:bg-brand/30 transition-colors cursor-pointer"
+            >
+              TF
+            </button>
             <h1 className="text-2xl font-bold text-white">Welcome back</h1>
             <p className="text-sm text-gray-500">Sign in to your TaskFlow account</p>
           </div>

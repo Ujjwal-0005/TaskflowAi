@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuthStore } from '@/store/authStore'
 import toast from 'react-hot-toast'
+import { ChevronLeft } from 'lucide-react'
 
 // Shared card animation
 const cardAnim = {
@@ -58,11 +59,25 @@ export default function Signup() {
                 style={{ background: 'radial-gradient(ellipse 60% 40% at 50% 30%, rgba(99,102,241,0.08) 0%, transparent 70%)' }}
             />
 
+            {/* Back button */}
+            <button
+                onClick={() => navigate('/')}
+                className="absolute top-8 left-8 flex items-center gap-2 text-gray-400 hover:text-gray-200 transition-colors text-sm"
+            >
+                <ChevronLeft size={18} />
+                Back
+            </button>
+
             <motion.div {...cardAnim} className="w-full max-w-md">
                 <div className="card space-y-6">
                     <div className="text-center space-y-2">
-                        <div className="w-12 h-12 rounded-2xl bg-brand/20 border border-brand/30
-              flex items-center justify-center mx-auto text-brand font-bold text-lg">TF</div>
+                        <button
+                            onClick={() => navigate('/')}
+                            className="w-12 h-12 rounded-2xl bg-brand/20 border border-brand/30
+              flex items-center justify-center mx-auto text-brand font-bold text-lg hover:bg-brand/30 transition-colors cursor-pointer"
+                        >
+                            TF
+                        </button>
                         <h1 className="text-2xl font-bold text-white">Create your account</h1>
                         <p className="text-sm text-gray-500">Start building better habits today</p>
                     </div>

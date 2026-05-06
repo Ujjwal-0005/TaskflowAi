@@ -1,6 +1,5 @@
-Model
-src / models / Notification.model.js + ActivityLog.model.js
-// Notification.model.js
+import mongoose from 'mongoose'
+
 const notificationSchema = new mongoose.Schema({
   user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   type: { type: String, enum: ['task_due', 'task_complete', 'ai_insight', 'system'], required: true },
@@ -12,4 +11,6 @@ const notificationSchema = new mongoose.Schema({
 }, { timestamps: true })
 
 notificationSchema.index({ user: 1, isRead: 1, createdAt: -1 })
+
+export default mongoose.model('Notification', notificationSchema)
 

@@ -55,21 +55,70 @@ export default function Profile() {
         const file = e.target.files?.[0]
         if (!file) return
 
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+            toast.error('Please select an image file')
+            return
+        }
+
+        // Validate file size (max 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            toast.error('Image must be less than 5MB')
+            return
+        }
+
         setLoading(true)
         try {
-            // Convert image to base64
+            // Create an image element to compress
+            const img = new Image()
             const reader = new FileReader()
+
             reader.onloadend = async () => {
-                const base64 = reader.result
-                const { data } = await api.patch('/users/me', { avatar: base64 })
-                updateUser({ avatar: data.data.user.avatar })
-                toast.success('Profile photo updated')
+                img.src = reader.result
+                img.onload = async () => {
+                    // Compress image using canvas
+                    const canvas = document.createElement('canvas')
+                    let width = img.width
+                    let height = img.height
+
+                    // Limit dimensions to 500x500 max
+                    const maxDim = 500
+                    if (width > height) {
+                        if (width > maxDim) {
+                            height *= maxDim / width
+                            width = maxDim
+                        }
+                    } else {
+                        if (height > maxDim) {
+                            width *= maxDim / height
+                            height = maxDim
+                        }
+                    }
+
+                    canvas.width = width
+                    canvas.height = height
+
+                    const ctx = canvas.getContext('2d')
+                    ctx.drawImage(img, 0, 0, width, height)
+
+                    // Convert to base64 with compression
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.8)
+
+                    // Send to API
+                    const { data } = await api.patch('/users/me', { avatar: compressedBase64 })
+                    updateUser({ avatar: data.data.user.avatar })
+                    toast.success('Profile photo updated successfully')
+                }
             }
+
             reader.readAsDataURL(file)
         } catch (error) {
+            console.error('Upload error:', error)
             toast.error(error.response?.data?.message || 'Failed to update photo')
         } finally {
             setLoading(false)
+            // Reset file input
+            if (fileInputRef.current) fileInputRef.current.value = ''
         }
     }
 

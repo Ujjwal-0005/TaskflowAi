@@ -1,4 +1,4 @@
-import { getRedis } from '../config/redis.js'
+import { getRedis, isRedisAvailable } from '../config/redis.js'
 
 const DEFAULT_TTL = 60 * 5   // 5 minutes
 
@@ -8,6 +8,10 @@ const DEFAULT_TTL = 60 * 5   // 5 minutes
  * 2. If miss, call fetcher(), store result, return it
  */
 export async function cacheAside(key, fetcher, ttl = DEFAULT_TTL) {
+    if (!isRedisAvailable()) {
+        return fetcher()
+    }
+
     const redis = getRedis()
     const cached = await redis.get(key)
     if (cached) return JSON.parse(cached)
@@ -19,6 +23,8 @@ export async function cacheAside(key, fetcher, ttl = DEFAULT_TTL) {
 
 // Invalidate all cache keys matching a pattern for this user
 export async function invalidateUserCache(userId) {
+    if (!isRedisAvailable()) return
+
     const redis = getRedis()
     const keys = await redis.keys(`tasks:${userId}:*`)
     if (keys.length) await redis.del(...keys)
@@ -26,5 +32,7 @@ export async function invalidateUserCache(userId) {
 
 // Single key invalidation
 export async function invalidate(key) {
+    if (!isRedisAvailable()) return
+
     await getRedis().del(key)
 }

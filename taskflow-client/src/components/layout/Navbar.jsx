@@ -1,8 +1,9 @@
 import { useUIStore } from '@/store/uiStore'
 import { motion } from 'framer-motion'
+import NotificationPanel from './NotificationPanel'
 
 export default function Navbar() {
-    const { openPalette, unreadCount, openModal } = useUIStore()
+    const { openPalette, unreadCount, openModal, toggleNotificationPanel } = useUIStore()
 
     return (
         <header className="h-16 flex items-center justify-between px-6
@@ -12,7 +13,7 @@ export default function Navbar() {
             <button
                 onClick={openPalette}
                 className="flex items-center gap-3 glass px-4 py-2 rounded-lg text-sm
-          text-gray-500 hover:text-gray-300 transition-all duration-200 w-64"
+          text-gray-500 hover:text-gray-300 transition-all duration-200 w-64 ml-4"
             >
                 <span>⌕</span>
                 <span>Search or jump to...</span>
@@ -29,7 +30,10 @@ export default function Navbar() {
                 </button>
 
                 {/* Notification bell */}
-                <button className="relative glass p-2.5 rounded-lg text-gray-400 hover:text-white transition-colors">
+                <button
+                    onClick={toggleNotificationPanel}
+                    className="relative glass p-2.5 rounded-lg text-gray-400 hover:text-white transition-colors"
+                >
                     <span>🔔</span>
                     {unreadCount > 0 && (
                         <motion.span
@@ -41,6 +45,8 @@ export default function Navbar() {
                         </motion.span>
                     )}
                 </button>
+
+                <NotificationPanel />
             </div>
         </header>
     )

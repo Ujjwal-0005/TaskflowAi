@@ -11,6 +11,7 @@ import taskRoutes from './routes/task.routes.js'
 import aiRoutes from './routes/ai.routes.js'
 import userRoutes from './routes/user.routes.js'
 import analyticsRoutes from './routes/analytics.routes.js'
+import notificationRoutes from './routes/notification.routes.js'
 
 const app = express()
 
@@ -28,8 +29,8 @@ app.use(cors({
 app.use('/api', rateLimiter)
 
 // Body parsers
-app.use(express.json({ limit: '10kb' }))  // cap payload size
-app.use(express.urlencoded({ extended: true }))
+app.use(express.json({ limit: '10mb' }))  // increased for avatar uploads
+app.use(express.urlencoded({ extended: true, limit: '10mb' }))
 app.use(cookieParser())
 
 // Logging + compression
@@ -42,6 +43,7 @@ app.use('/api/tasks', taskRoutes)
 app.use('/api/ai', aiRoutes)
 app.use('/api/users', userRoutes)
 app.use('/api/analytics', analyticsRoutes)
+app.use('/api/notifications', notificationRoutes)
 
 // Health check (no auth, no rate limit)
 app.get('/health', (req, res) => res.json({ status: 'ok', uptime: process.uptime() }))

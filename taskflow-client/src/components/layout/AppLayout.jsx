@@ -3,9 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion'
 import Sidebar from './Sidebar'
 import Navbar from './Navbar'
 import { useUIStore } from '@/store/uiStore'
+import { useSocket } from '@/hooks/useSocket'
 
 export default function AppLayout() {
   const sidebarOpen = useUIStore(s => s.sidebarOpen)
+  useSocket()  // Initialize socket connection and fetch initial notifications
 
   return (
     <div className="flex h-screen w-screen bg-gray-950 overflow-hidden">

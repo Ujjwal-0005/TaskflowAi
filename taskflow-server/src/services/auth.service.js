@@ -1,9 +1,15 @@
 import User from '../models/User.model.js'
 import { ApiError } from '../utils/apiError.js'
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../utils/jwt.utils.js'
-import { getRedis } from '../config/redis.js'
+import { getRedis, isRedisAvailable } from '../config/redis.js'
 
 const REFRESH_TTL = 7 * 24 * 60 * 60   // 7 days in seconds
+
+function requireRedis() {
+    if (!isRedisAvailable()) {
+        throw new ApiError(503, 'Authentication service temporarily unavailable (Redis offline)')
+    }
+}
 
 function issueTokens(userId) {
     const payload = { id: userId }
@@ -13,6 +19,8 @@ function issueTokens(userId) {
 }
 
 async function storeRefreshToken(userId, token) {
+    requireRedis()
+
     // Key: refresh:{userId} → token string, TTL matches JWT expiry
     await getRedis().setex(`refresh:${userId}`, REFRESH_TTL, token)
 }
@@ -49,6 +57,8 @@ export async function loginUser({ email, password }) {
 }
 
 export async function refreshAccessToken(incomingRefresh) {
+    requireRedis()
+
     let decoded
     try {
         decoded = verifyRefreshToken(incomingRefresh)
@@ -68,6 +78,8 @@ export async function refreshAccessToken(incomingRefresh) {
 }
 
 export async function logoutUser(userId) {
+    requireRedis()
+
     // Delete from Redis — token is dead even if JWT hasn't expired yet
     await getRedis().del(`refresh:${userId}`)
 }

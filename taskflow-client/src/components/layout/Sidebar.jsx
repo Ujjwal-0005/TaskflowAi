@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useUIStore } from '@/store/uiStore'
 import { useAuthStore } from '@/store/authStore'
@@ -12,13 +12,14 @@ const NAV = [
 ]
 const BOTTOM_NAV = [
     { to: '/profile', icon: '◉', label: 'Profile' },
-    { to: '/settings', icon: '⚙', label: 'Settings' },
+    // { to: '/settings', icon: '⚙', label: 'Settings' },
 ]
 
 export default function Sidebar() {
     const { sidebarOpen, toggleSidebar } = useUIStore()
     const user = useAuthStore(s => s.user)
     const logout = useAuthStore(s => s.logout)
+    const navigate = useNavigate()
 
     return (
         <motion.aside
@@ -28,14 +29,17 @@ export default function Sidebar() {
         >
             {/* Logo + toggle */}
             <div className="flex items-center h-16 px-4 border-b border-white/5 shrink-0">
-                <motion.div className="flex items-center gap-3 overflow-hidden">
+                <motion.button
+                    onClick={() => navigate('/')}
+                    className="flex items-center gap-3 overflow-hidden hover:opacity-80 transition-opacity"
+                >
                     <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center shrink-0 text-white font-bold text-sm">
                         TF
                     </div>
                     <AnimatedLabel open={sidebarOpen} className="text-white font-semibold text-sm whitespace-nowrap">
                         TaskFlow AI
                     </AnimatedLabel>
-                </motion.div>
+                </motion.button>
                 <button onClick={toggleSidebar}
                     className="ml-auto text-gray-500 hover:text-gray-300 transition-colors p-1"
                 >

@@ -3,11 +3,13 @@ import { io } from 'socket.io-client'
 import { useTaskStore } from '@/store/taskStore'
 import { useUIStore } from '@/store/uiStore'
 import toast from 'react-hot-toast'
+import * as api from '@/services/api'
 
 export function useSocket() {
     const socketRef = useRef(null)
     const syncTask = useTaskStore(s => s.syncTask)
     const addNotif = useUIStore(s => s.addNotification)
+    const setTaskNotifications = useUIStore(s => s.setTaskNotifications)
 
     useEffect(() => {
         const token = localStorage.getItem('accessToken')
@@ -36,8 +38,21 @@ export function useSocket() {
             console.warn('Socket error:', err.message)
         )
 
+        // Fetch initial task notifications
+        fetchTaskNotifications()
+
         return () => socket.disconnect()
-    }, [syncTask, addNotif])
+    }, [syncTask, addNotif, setTaskNotifications])
+
+    const fetchTaskNotifications = async () => {
+        try {
+            const response = await api.get('/notifications/tasks')
+            console.log('[useSocket] Task notifications response:', response.data)
+            setTaskNotifications(response.data.data || [])
+        } catch (error) {
+            console.error('Failed to fetch task notifications:', error.response?.status, error.response?.data || error.message)
+        }
+    }
 
     return socketRef
 }
